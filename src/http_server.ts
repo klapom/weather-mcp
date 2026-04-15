@@ -45,7 +45,8 @@ function readBody(req: IncomingMessage): Promise<string> {
 
 const restServer = createServer(async (req, res) => {
   const method = req.method ?? "GET";
-  const url = req.url ?? "/";
+  const rawUrl = req.url ?? "/";
+  const url = rawUrl.split("?")[0];
   try {
     if (method === "GET" && (url === "/" || url === "/health")) {
       sendJson(res, 200, {
