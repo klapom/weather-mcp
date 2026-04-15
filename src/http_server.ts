@@ -105,19 +105,21 @@ const restServer = createServer(async (req, res) => {
 
 // ---------------------- MCP Streamable-HTTP surface ----------------------
 
-const mcpServer = new McpServer({ name: "weather-mcp", version: VERSION });
-for (const t of TOOL_DEFS) {
-  mcpServer.tool(
-    t.name,
-    t.description,
-    t.shape,
-    (t.handler as (args: unknown) => Promise<{ content: Array<{ type: "text"; text: string }> }>),
-  );
+function buildMcpServer(): McpServer {
+  const s = new McpServer({ name: "weather-mcp", version: VERSION });
+  for (const t of TOOL_DEFS) {
+    s.tool(
+      t.name,
+      t.description,
+      t.shape,
+      (t.handler as (args: unknown) => Promise<{ content: Array<{ type: "text"; text: string }> }>),
+    );
+  }
+  return s;
 }
 
-const mcpTransport = new StreamableHTTPServerTransport({
-  sessionIdGenerator: () => randomUUID(),
-});
+// Per-session transport map (Streamable-HTTP spec: one transport per session).
+const mcpSessions = new Map<string, StreamableHTTPServerTransport>();
 
 const mcpHttpServer = createServer(async (req, res) => {
   const url = req.url ?? "/";
@@ -127,7 +129,24 @@ const mcpHttpServer = createServer(async (req, res) => {
     return;
   }
   try {
-    await mcpTransport.handleRequest(req, res);
+    const sid = (req.headers["mcp-session-id"] ?? req.headers["x-mcp-session-id"]) as string | undefined;
+    let transport = sid ? mcpSessions.get(sid) : undefined;
+
+    if (!transport) {
+      transport = new StreamableHTTPServerTransport({
+        sessionIdGenerator: () => randomUUID(),
+        onsessioninitialized: (newSid) => {
+          mcpSessions.set(newSid, transport!);
+        },
+      });
+      transport.onclose = () => {
+        if (transport!.sessionId) mcpSessions.delete(transport!.sessionId);
+      };
+      const srv = buildMcpServer();
+      await srv.connect(transport);
+    }
+
+    await transport.handleRequest(req, res);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     process.stderr.write(`[weather-mcp-http] MCP error: ${msg}\n`);
@@ -138,8 +157,6 @@ const mcpHttpServer = createServer(async (req, res) => {
 // ---------------------- Startup ----------------------
 
 async function start() {
-  await mcpServer.connect(mcpTransport);
-
   restServer.listen(REST_PORT, HOST, () => {
     process.stderr.write(
       `[weather-mcp-http] REST v${VERSION} on ${HOST}:${REST_PORT}  (default city: ${DEFAULT_CITY})\n`,
