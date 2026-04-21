@@ -1,25 +1,25 @@
 [Unit]
-Description=weather-mcp HTTP wrapper (REST 32600 + MCP Streamable-HTTP 33600)
+Description=weather-mcp — REST 32600 + MCP Streamable-HTTP 33600
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
 WorkingDirectory=/home/admin/projects/weather-mcp
-ExecStart=/usr/bin/node /home/admin/projects/weather-mcp/dist/http_server.js
-Restart=on-failure
-RestartSec=5
 Environment=NODE_ENV=production
 Environment=LISTEN_PORT=32600
 Environment=MCP_PORT=33600
 Environment=LISTEN_HOST=0.0.0.0
 Environment=DEFAULT_CITY=München
 Environment=DEFAULT_TIMEZONE=Europe/Berlin
+ExecStart=/usr/bin/node --env-file=.env dist/http_server.js
+Restart=on-failure
+RestartSec=5
 StandardOutput=journal
 StandardError=journal
-SyslogIdentifier=weather-mcp-http
+SyslogIdentifier=weather-mcp
 
-# Basic hardening (LAN-only, no secrets, internal service)
+# Basic hardening (LAN-only internal service; see ADR-009)
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full
