@@ -1,6 +1,7 @@
+import type { ToolDef } from "@klapom/mcp-toolkit-ts";
 import { z } from "zod";
-import { geocode, getDailyForecast } from "../lib/open-meteo-client.js";
-import type { ToolDef } from "./types.js";
+import { geocode, getDailyForecast } from "../upstream/open-meteo-client.js";
+import type { ToolsContext } from "./context.js";
 
 const shape = {
   city: z.string().min(1).describe("City name. Uses DEFAULT_CITY if omitted.").optional(),
@@ -13,7 +14,7 @@ const shape = {
     .describe("Number of days to forecast (1–7). Default: 3."),
 };
 
-export const getForecastTool: ToolDef<typeof shape> = {
+export const getForecastTool: ToolDef<typeof shape, ToolsContext> = {
   name: "get_forecast",
   description: "Get a multi-day weather forecast (up to 7 days) for a city.",
   shape,

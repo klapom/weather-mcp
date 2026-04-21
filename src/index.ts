@@ -3,10 +3,10 @@
  * stdio entry for weather-mcp.
  * Used by Claude Desktop. For REST + MCP Streamable-HTTP, see ./http_server.ts.
  */
+import { createLogger } from "@klapom/mcp-toolkit-ts";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import pkg from "../package.json" with { type: "json" };
-import { createLogger } from "./lib/logger.js";
 import { loadContext } from "./tools/context.js";
 import { registerTools } from "./tools/index.js";
 

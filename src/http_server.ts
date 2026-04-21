@@ -13,10 +13,9 @@
  *   DEFAULT_TIMEZONE             for date formatting (default: Europe/Berlin)
  *   LOG_LEVEL                    pino level (default info)
  */
+import { createDualServer, createLogger } from "@klapom/mcp-toolkit-ts";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import pkg from "../package.json" with { type: "json" };
-import { createDualServer } from "./lib/dual-server.js";
-import { createLogger } from "./lib/logger.js";
 import { loadContext } from "./tools/context.js";
 import { buildRestHandlers, registerTools } from "./tools/index.js";
 
