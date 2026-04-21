@@ -1,6 +1,7 @@
+import type { ToolDef } from "@klapom/mcp-toolkit-ts";
 import { z } from "zod";
-import { geocode, getCurrentWeather } from "../lib/open-meteo-client.js";
-import type { ToolDef } from "./types.js";
+import { geocode, getCurrentWeather } from "../upstream/open-meteo-client.js";
+import type { ToolsContext } from "./context.js";
 
 const shape = {
   city: z
@@ -10,7 +11,7 @@ const shape = {
     .optional(),
 };
 
-export const getCurrentWeatherTool: ToolDef<typeof shape> = {
+export const getCurrentWeatherTool: ToolDef<typeof shape, ToolsContext> = {
   name: "get_current_weather",
   description: "Get current weather conditions and today's hourly forecast for a city.",
   shape,

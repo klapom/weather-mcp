@@ -1,14 +1,13 @@
+import type { RestHandler, ToolDef, ToolResult } from "@klapom/mcp-toolkit-ts";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import type { RestHandler, ToolResult } from "../lib/dual-server.js";
 import type { ToolsContext } from "./context.js";
 import { getCurrentWeatherTool } from "./get-current-weather.js";
 import { getForecastTool } from "./get-forecast.js";
 import { getWeatherForDateTool } from "./get-weather-for-date.js";
-import type { ToolDef } from "./types.js";
 
 // biome-ignore lint/suspicious/noExplicitAny: heterogeneous Zod shapes per tool
-const ALL_TOOLS: Array<ToolDef<any>> = [
+const ALL_TOOLS: Array<ToolDef<any, ToolsContext>> = [
   getCurrentWeatherTool,
   getForecastTool,
   getWeatherForDateTool,

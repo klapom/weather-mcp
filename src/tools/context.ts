@@ -1,13 +1,12 @@
+import type { ToolsContext as BaseContext } from "@klapom/mcp-toolkit-ts";
 import type { Logger } from "pino";
 
 /**
  * Dependencies + defaults shared across weather tools.
  *
- * Built once at startup (http_server.ts / index.ts), passed into
- * registerTools + buildRestHandlers.
+ * Extends toolkit's ToolsContext with weather-specific defaults.
  */
-export type ToolsContext = {
-  logger: Logger;
+export type ToolsContext = BaseContext & {
   defaultCity: string;
   defaultTimezone: string;
 };

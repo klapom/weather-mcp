@@ -1,6 +1,7 @@
+import type { ToolDef } from "@klapom/mcp-toolkit-ts";
 import { z } from "zod";
-import { geocode, getDailyForecast } from "../lib/open-meteo-client.js";
-import type { ToolDef } from "./types.js";
+import { geocode, getDailyForecast } from "../upstream/open-meteo-client.js";
+import type { ToolsContext } from "./context.js";
 
 const shape = {
   city: z.string().min(1).describe("City name. Uses DEFAULT_CITY if omitted.").optional(),
@@ -10,7 +11,7 @@ const shape = {
     .describe('Date in format YYYY-MM-DD (e.g. "2026-04-25"). Must be within the next 7 days.'),
 };
 
-export const getWeatherForDateTool: ToolDef<typeof shape> = {
+export const getWeatherForDateTool: ToolDef<typeof shape, ToolsContext> = {
   name: "get_weather_for_date",
   description: "Get the weather forecast for a specific date (within the next 7 days).",
   shape,
