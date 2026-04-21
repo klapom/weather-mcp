@@ -1,4 +1,20 @@
-.env
-dist/
 node_modules/
+dist/
 coverage/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Secrets (siehe ADR-010)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Editor
+.vscode/
+.idea/
+.DS_Store
+
+# Build tools
+.tsbuildinfo
